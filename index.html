@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Acesso restrito</title>
+<style>
+:root{color-scheme:light dark}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:light-dark(#ecebe8,#17181a);color:light-dark(#18191b,#ecebe8);font:16px/1.5 system-ui,sans-serif}
+form{background:light-dark(#fff,#202225);border:1px solid light-dark(#d9d8d4,#33363b);border-radius:12px;padding:24px;width:min(340px,92vw);display:grid;gap:12px}
+h1{font-size:20px;margin:0}p{margin:0;font-size:14px;color:light-dark(#62656b,#9a9da3)}
+input{font:inherit;padding:10px 12px;border-radius:8px;border:1px solid light-dark(#d9d8d4,#33363b);background:transparent;color:inherit}
+button{font:inherit;font-weight:600;padding:10px;border:0;border-radius:8px;background:#f26a1b;color:#fff;cursor:pointer}
+button:disabled{opacity:.6}#erro{color:#d8352a;min-height:1.5em}
+</style></head><body>
+<form id="f"><h1>Acesso restrito</h1><p>Digite a senha para abrir.</p>
+<input id="s" type="password" autocomplete="current-password" aria-label="Senha" autofocus required>
+<button id="b">Abrir</button><p id="erro" role="alert"></p></form>
+<script>
+const SAL=Uint8Array.from(atob('VrXzZMSdac6uZak0/1wbmA=='),c=>c.charCodeAt(0)),ITER=310000;
+async function abrir(raw){
+  const k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+  const b=new Uint8Array(await (await fetch('app.bin',{cache:'no-store'})).arrayBuffer());
+  const html=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12)));
+  sessionStorage.setItem('mk_chave',btoa(String.fromCharCode(...raw)));
+  document.open();document.write(html);document.close();
+}
+document.getElementById('f').onsubmit=async e=>{e.preventDefault();const bt=document.getElementById('b'),er=document.getElementById('erro');
+  bt.disabled=true;er.textContent='';bt.textContent='Abrindo…';
+  try{const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(document.getElementById('s').value),'PBKDF2',false,['deriveBits']);
+    const raw=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:SAL,iterations:ITER,hash:'SHA-256'},base,256));
+    await abrir(raw);}
+  catch(x){er.textContent='Senha errada.';bt.disabled=false;bt.textContent='Abrir';}};
+const salva=sessionStorage.getItem('mk_chave');
+if(salva)abrir(Uint8Array.from(atob(salva),c=>c.charCodeAt(0))).catch(()=>sessionStorage.removeItem('mk_chave'));
+</script></body></html>
