@@ -14,7 +14,7 @@ button:disabled{opacity:.6}#erro{color:#d8352a;min-height:1.5em}
 <input id="s" type="password" autocomplete="current-password" aria-label="Senha" autofocus required>
 <button id="b">Abrir</button><p id="erro" role="alert"></p></form>
 <script>
-const SAL=Uint8Array.from(atob('d8KtIVWlwNU+nT+QXD2B4Q=='),c=>c.charCodeAt(0)),ITER=310000;
+const SAL=Uint8Array.from(atob('pZ+dYzA6T4CKlDvkJbu4lA=='),c=>c.charCodeAt(0)),ITER=310000;
 async function abrir(raw){
   const k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
   const b=new Uint8Array(await (await fetch('app.bin',{cache:'no-store'})).arrayBuffer());
