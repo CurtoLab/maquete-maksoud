@@ -14,12 +14,12 @@ button:disabled{opacity:.6}#erro{color:#d8352a;min-height:1.5em}
 <input id="s" type="password" autocomplete="current-password" aria-label="Senha" autofocus required>
 <button id="b">Abrir</button><p id="erro" role="alert"></p></form>
 <script>
-const SAL=Uint8Array.from(atob('9W4uwFXcUKnxyRcG8OIUIg=='),c=>c.charCodeAt(0)),ITER=310000,V='3734b4ee6d';
+const SAL=Uint8Array.from(atob('9W4uwFXcUKnxyRcG8OIUIg=='),c=>c.charCodeAt(0)),ITER=310000,V='70bd0753d5',K='mk_chave_3734b4ee6d';
 async function abrir(raw){
   const k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
   const b=new Uint8Array(await (await fetch('app.bin?v='+V,{cache:'no-store'})).arrayBuffer());
   const html=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12)));
-  sessionStorage.setItem('mk_chave_'+V,btoa(String.fromCharCode(...raw)));
+  sessionStorage.setItem(K,btoa(String.fromCharCode(...raw)));
   document.open();document.write(html);document.close();
 }
 document.getElementById('f').onsubmit=async e=>{e.preventDefault();const bt=document.getElementById('b'),er=document.getElementById('erro');
@@ -28,7 +28,7 @@ document.getElementById('f').onsubmit=async e=>{e.preventDefault();const bt=docu
     const raw=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:SAL,iterations:ITER,hash:'SHA-256'},base,256));
     await abrir(raw);}
   catch(x){er.textContent='Senha errada.';bt.disabled=false;bt.textContent='Abrir';}};
-for(const k of Object.keys(sessionStorage))if(k.startsWith('mk_chave')&&k!=='mk_chave_'+V)sessionStorage.removeItem(k);
-const salva=sessionStorage.getItem('mk_chave_'+V);
-if(salva)abrir(Uint8Array.from(atob(salva),c=>c.charCodeAt(0))).catch(()=>sessionStorage.removeItem('mk_chave_'+V));
+for(const k of Object.keys(sessionStorage))if(k.startsWith('mk_chave')&&k!==K)sessionStorage.removeItem(k);
+const salva=sessionStorage.getItem(K);
+if(salva)abrir(Uint8Array.from(atob(salva),c=>c.charCodeAt(0))).catch(()=>sessionStorage.removeItem(K));
 </script></body></html>
